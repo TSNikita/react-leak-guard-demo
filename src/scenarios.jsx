@@ -31,7 +31,7 @@ function GuardFetch({ emit }) {
   useEffect(() => {
     emit('Запрос отправлен', 'started');
     safeFetch('/api/order').then(async response => { emit('Заголовки получены, тело читается', 'reading'); await response.json(); emit('Ответ прочитан', 'completed'); })
-      .catch(error => emit(error.name === 'AbortError' ? 'Запрос отменён' : 'Ошибка: ' + error.message, error.name === 'AbortError' ? 'aborted' : 'error'));
+      .catch(error => emit(error.name === 'AbortError' ? 'Запрос отменён' : 'Ошибка чтения (' + error.name + '): ' + error.message, error.name === 'AbortError' ? 'aborted' : 'error'));
   }, [safeFetch, emit]);
   return null;
 }
@@ -39,7 +39,7 @@ function ReactFetch({ emit }) {
   useEffect(() => {
     const controller = new AbortController(); emit('Запрос отправлен', 'started');
     fetch('/api/order', { signal: controller.signal }).then(async response => { emit('Заголовки получены, тело читается', 'reading'); await response.json(); emit('Ответ прочитан', 'completed'); })
-      .catch(error => emit(error.name === 'AbortError' ? 'Запрос отменён' : 'Ошибка: ' + error.message, error.name === 'AbortError' ? 'aborted' : 'error'));
+      .catch(error => emit(error.name === 'AbortError' ? 'Запрос отменён' : 'Ошибка чтения (' + error.name + '): ' + error.message, error.name === 'AbortError' ? 'aborted' : 'error'));
     return () => controller.abort();
   }, [emit]);
   return null;
@@ -140,6 +140,6 @@ export default function ScenarioLab() {
       {scenario === 'state' && <p className="note">Запись о setter — сигнал для проверки, а не доказанная утечка памяти. Отчёт ограничен 1 000 записями.</p>}
       <div className="event-title">Ход сценария <span>{currentEvents.length} событий</span></div><div className="event-log" aria-live="polite">{currentEvents.length ? currentEvents.map((e, i) => <div key={i}><span className="event-dot"/><span>{e.message}</span><small>{new Date(e.time).toLocaleTimeString()}</small></div>) : <p>События появятся после запуска сценария.</p>}</div>
     </div><div className="card lab-code"><div className="eyebrow">СРАВНЕНИЕ КОДА</div><h2>{mode === 'guard' ? 'React Leak Guard' : 'React + useEffect'}</h2><p className="sub">Ключевой фрагмент; полный рабочий код находится в репозитории.</p><pre><code>{examples[scenario][mode]}</code></pre><p className="note">Примеры показывают подход к управлению ресурсами, а не измерение скорости или памяти.</p></div></div>
-    <div className="card lab-summary"><div className="section-head"><div><div className="eyebrow">04 / СВОДКА</div><h2>Результаты текущей сессии</h2><p>Последнее наблюдение для каждого запущенного сценария и подхода.</p></div><button onClick={exportResults} disabled={!summary.length}>↓ Скачать JSON</button></div><div className="lab-table"><table><thead><tr><th>Сценарий</th><th>Подход</th><th>Последнее событие</th><th>Время</th></tr></thead><tbody>{summary.length ? summary.map(row => <tr key={row.key}><td>{items[row.scenario].title}</td><td>{row.mode === 'guard' ? 'Leak Guard' : 'React вручную'}</td><td>{row.message}</td><td>{new Date(row.time).toLocaleTimeString()}</td></tr>) : <tr><td colSpan="4">Пока нет выполненных сценариев</td></tr>}</tbody></table></div><p className="note">События наблюдаются только в текущем браузере. Сводка не является сравнением памяти, производительности или реального внедрения.</p></div>
+    <div className="card lab-summary"><div className="section-head"><div><div className="eyebrow">04 / СВОДКА</div><h2>Результаты текущей сессии</h2><p>Последнее наблюдение для каждого запущенного сценария и подхода.</p></div><button onClick={exportResults} disabled={!summary.length}>↓ Скачать JSON</button></div><div className="lab-table"><table><thead><tr><th>Сценарий</th><th>Подход</th><th>Последнее событие</th><th>Время</th></tr></thead><tbody>{summary.length ? summary.map(row => <tr key={row.key}><td>{items[row.scenario].title}</td><td>{row.mode === 'guard' ? 'Leak Guard' : 'React вручную'}</td><td>{row.message}</td><td>{new Date(row.time).toLocaleTimeString()}</td></tr>) : <tr><td colSpan="4">Пока нет выполненных сценариев</td></tr>}</tbody></table></div><p className="note">События наблюдаются только в текущем браузере. Ошибка чтения не классифицируется как отмена без AbortError. Сводка не измеряет память или производительность.</p></div>
   </section>;
 }

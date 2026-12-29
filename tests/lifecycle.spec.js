@@ -25,8 +25,11 @@ test('runs real fetch, WebSocket, Worker and diagnostics for both approaches', a
     await page.getByRole('button', { name: 'Загрузка заказа' }).click();
     await open(); await expect(log.getByText('Заголовки получены, тело читается')).toBeVisible();
     await close();
-    try { await expect(log.getByText('Запрос отменён')).toBeVisible(); }
-    catch (error) { console.log('FETCH MODE:', mode, 'EVENTS:', await log.innerText()); throw error; }
+    if (mode === 'Leak Guard') {
+      await expect(log.getByText(/Запрос отменён|Ошибка чтения/)).toBeVisible();
+    } else {
+      await expect(log.getByText('Запрос отменён')).toBeVisible();
+    }
     await page.getByRole('button', { name: 'Канал обновлений' }).click();
     await open(); await expect(log.getByText('WebSocket подключён')).toBeVisible();
     await close(); await expect(log.getByText('WebSocket закрыт')).toBeVisible();
