@@ -24,7 +24,9 @@ test('runs real fetch, WebSocket, Worker and diagnostics for both approaches', a
     await page.getByRole('group', { name: 'Подход' }).getByRole('button', { name: mode }).click();
     await page.getByRole('button', { name: 'Загрузка заказа' }).click();
     await open(); await expect(log.getByText('Заголовки получены, тело читается')).toBeVisible();
-    await close(); await expect(log.getByText('Запрос отменён')).toBeVisible();
+    await close();
+    try { await expect(log.getByText('Запрос отменён')).toBeVisible(); }
+    catch (error) { console.log('FETCH MODE:', mode, 'EVENTS:', await log.innerText()); throw error; }
     await page.getByRole('button', { name: 'Канал обновлений' }).click();
     await open(); await expect(log.getByText('WebSocket подключён')).toBeVisible();
     await close(); await expect(log.getByText('WebSocket закрыт')).toBeVisible();
