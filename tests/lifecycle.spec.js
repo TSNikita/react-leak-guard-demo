@@ -47,3 +47,14 @@ test('runs real fetch, WebSocket, Worker and diagnostics for both approaches', a
   await page.getByRole('button', { name: 'Скачать JSON' }).click();
   expect((await downloadPromise).suggestedFilename()).toBe('pulsedesk-results.json');
 });
+
+test('compares all approaches on the same chart', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Сравнить все три' }).click();
+  const chart = page.locator('#comparison-chart');
+  const rows = chart.locator('.compare-row');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0).locator('.compare-line b')).toHaveText(['0', '0']);
+  await expect(rows.nth(1).locator('.compare-line b')).toHaveText(['0', '0']);
+  await expect(rows.nth(2).locator('.compare-line b')).toHaveText(['10', '10']);
+});
